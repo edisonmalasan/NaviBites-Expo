@@ -18,8 +18,6 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 
-# app-example
-
 # Metro
 .metro-health-check*
 
@@ -37,6 +35,8 @@ yarn-error.*
 
 # typescript
 *.tsbuildinfo
+
+app-example
 
 # generated native folders
 /ios
