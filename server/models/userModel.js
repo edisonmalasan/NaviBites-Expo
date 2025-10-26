@@ -21,6 +21,13 @@ const userSchema = new mongoose.Schema({
     minlength: 8,
     required: true,
   },
+  department: {
+    type: String,
+  },
+  gender: {
+    type: String,
+    enum: ["male", "female", "other"],
+  },
   role: {
     type: String,
     enum: ["customer", "shop", "admin"],
@@ -30,9 +37,6 @@ const userSchema = new mongoose.Schema({
     type: String,
   },
   profile_photo_url: {
-    type: String,
-  },
-  location: {
     type: String,
   },
   status: {
