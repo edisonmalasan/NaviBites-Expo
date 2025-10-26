@@ -1,11 +1,12 @@
 import { SocialConnections } from '@/components/social-connections';
-import { validatePasswordForm } from '@/utility/validatePasswordForm';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
+import { validatePasswordForm } from '@/utility/validatePasswordForm';
+import { validateContact } from '@/utility/validateContact';
 import { Link } from 'expo-router';
 import * as React from 'react';
 import { useState, useRef, useEffect } from 'react';
@@ -13,6 +14,16 @@ import { Pressable, TextInput, View, ScrollView, Alert } from 'react-native';
 import { Check, X } from 'lucide-react-native';
 
 export function SignUpForm() {
+  // contact formatting
+  const [contact, setContact] = useState('');
+  const { formatted, isValid, debouncedContact } = validateContact(contact, 500);
+  const handleContactBlur = () => {
+    if (isValid) {
+      setContact(formatted);
+    }
+  };
+
+  // password
   const passwordInputRef = useRef<TextInput>(null);
   const confirmPasswordInputRef = useRef<TextInput>(null);
 
@@ -141,11 +152,30 @@ export function SignUpForm() {
               </View>
 
               <View className="gap-1.5">
-                <View>
-                  <Label htmlFor="contact">Contact Number</Label>
-                  <Input id="contact" placeholder="+639XXXXXXXXXX" keyboardType="phone-pad" />
+                <Label htmlFor="contact">Contact Number</Label>
+                <View className="relative">
+                  <Input
+                    id="contact"
+                    keyboardType="phone-pad"
+                    value={contact}
+                    onChangeText={setContact}
+                    onBlur={handleContactBlur}
+                    maxLength={13}
+                  />
+
+                  {debouncedContact.length > 0 && (
+                    <View className="absolute right-3 top-1/2 -translate-y-1/2">
+                      {isValid ? <Check size={20} color="green" /> : <X size={20} color="red" />}
+                    </View>
+                  )}
                 </View>
+                {debouncedContact.length > 0 && !isValid && (
+                  <Text className="mt-1 text-sm text-red-500">
+                    Contact number must be 11 digits
+                  </Text>
+                )}
               </View>
+
               <View className="gap-1.5">
                 <View>
                   <Label htmlFor="department">Department</Label>
