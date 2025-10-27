@@ -1,9 +1,12 @@
 const express = require("express");
 const adminRouter = express.Router();
 const adminController = require("../controllers/adminController");
-const adminMiddleware = require("../middleware/adminMiddleware");
+const authMiddleware = require("../../middleware/authMiddleware");
 
-adminRouter.use(adminMiddleware.validateAdminToken());
+adminRouter.use(
+  authMiddleware.validateToken(),
+  authMiddleware.requireRole("admin")
+);
 
 adminRouter.get("/users", adminController.getAllUsers);
 adminRouter.put("/users/:id/status", adminController.updateUserStatus);

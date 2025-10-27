@@ -1,9 +1,12 @@
 const express = require("express");
 const customerRouter = express.Router();
 const customerController = require("../controllers/customerController");
-const customerMiddleware = require("../middleware/customerMiddleware");
+const authMiddleware = require("../../middleware/authMiddleware");
 
-customerRouter.use(customerMiddleware.validateCustomerToken());
+customerRouter.use(
+  authMiddleware.validateToken(),
+  authMiddleware.requireRole("customer")
+);
 
 customerRouter.get("/profile", customerController.getCustomerProfile);
 customerRouter.put("/profile", customerController.updateCustomerProfile);

@@ -2,7 +2,7 @@ const { verifyToken } = require("../utility/jwtUtil");
 const User = require("../models/userModel");
 
 const validateToken = () => {
-  return async (res, req, next) => {
+  return async (req, res, next) => {
     try {
       const authHeader = req.headers.authorization;
 
@@ -16,7 +16,7 @@ const validateToken = () => {
 
       const decoded = verifyToken(token);
 
-      if (!decoded) {
+      if (!decoded || !decoded.userId) {
         return res.status(401).json({ error: "Invalid or expired token" });
       }
 
@@ -30,9 +30,9 @@ const validateToken = () => {
         return res.status(403).json({ error: "User account is inactive" });
       }
 
-      // req user objects for use in routes
+      // attach user object to the req
       req.user = {
-        userId: user._id,
+        id: user._id,
         email: user.email,
         role: user.role,
         name: user.name,

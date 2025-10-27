@@ -14,7 +14,16 @@ function verifyToken(token) {
   }
 }
 
+function verifyRefreshToken(token) {
+  try {
+    return jwt.verify(token, JWT_SECRET);
+  } catch (error) {
+    return null;
+  }
+}
+
 module.exports = {
   generateToken,
   verifyToken,
+  verifyRefreshToken,
 };

@@ -1,9 +1,12 @@
 const express = require("express");
 const shopRouter = express.Router();
 const shopController = require("../controllers/shopController");
-const shopMiddleware = require("../middleware/shopMiddleware");
+const authMiddleware = require("../../middleware/authMiddleware");
 
-shopRouter.use(shopMiddleware.validateShopToken());
+shopRouter.use(
+  authMiddleware.validateToken(),
+  authMiddleware.requireRole("shop")
+);
 
 shopRouter.get("/profile", shopController.getShopProfile);
 shopRouter.put("/profile", shopController.updateShopProfile);
