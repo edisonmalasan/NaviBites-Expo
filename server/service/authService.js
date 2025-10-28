@@ -1,44 +1,10 @@
 const User = require("../../models/userModel");
+import { Customer } from "../../models/customerModel.js";
+import { Shop } from "../../models/shopModel.js";
 const bcrypt = require("bcrypt");
 const { generateToken } = require("../../utility/jwtUtil");
 
 const authService = {
-  register: async (userData) => {
-    const existing = await User.findOne({
-      email: userData.email.toLowerCase(),
-    });
-    if (existing) {
-      const error = new Error("Email already exists");
-      error.statusCode = 409;
-      throw error;
-    }
-
-    const hashedPassword = await bcrypt.hash(userData.password, 10);
-    const newUser = await User.create({
-      name: userData.name,
-      email: userData.email.toLowerCase,
-      password: hashedPassword,
-      role: userData.role || "customer",
-      status: "active",
-    });
-
-    const token = generateToken({
-      userId: newUser._id,
-      email: newUser.email,
-      role: newUser.role,
-    });
-
-    return {
-      token,
-      user: {
-        id: newUser._id,
-        name: newUser.name,
-        email: newUser.email,
-        role: newUser.role,
-      },
-    };
-  },
-
   login: async (email, password) => {
     const user = await User.findOne({ email: email.toLowerCase() });
 
@@ -76,6 +42,90 @@ const authService = {
         email: user.email,
         name: user.name,
         role: user.role,
+      },
+    };
+  },
+
+  registerCustomer: async (userData) => {
+    const existing = await User.findOne({
+      email: userData.email.toLowerCase(),
+    });
+    if (existing) {
+      const error = new Error("Email already exists");
+      error.statusCode = 409;
+      throw error;
+    }
+
+    const hashedPassword = await bcrypt.hash(userData.password, 10);
+
+    const customer = await Customer.create({
+      name: userData.name,
+      email: userData.email.toLowerCase(),
+      password: hashedPassword,
+      department: userData.department,
+      gender: userData.gender,
+      status: "active",
+    });
+
+    const token = generateToken({
+      userId: customer._id,
+      email: customer.email,
+      role: "customer",
+    });
+
+    return {
+      token,
+      user: {
+        id: customer._id,
+        email: customer.email,
+        name: customer.name,
+        role: "customer",
+        department: customer.department,
+        gender: customer.gender,
+      },
+    };
+  },
+
+  registerShop: async (userData) => {
+    const existing = await User.findOne({
+      email: userData.email.toLowerCase(),
+    });
+
+    if (existing) {
+      const error = new Error("Email already exists");
+      error.statusCode = 409;
+      throw error;
+    }
+
+    const hashedPassword = await bcrypt.hash(userData.password, 10);
+
+    const shop = await Shop.create({
+      name: userData.name,
+      email: userData.email.toLowerCase(),
+      password: hashedPassword,
+      shop_name: userData.shop_name,
+      contact_number: userData.contact_number,
+      delivery_radius: userData.delivery_radius,
+      delivery_fee: userData.delivery_fee,
+      business_permit_url: userData.business_permit_url,
+      status: "pending", // verification field
+    });
+
+    const token = generateToken({
+      userId: shop._id,
+      email: shop.email,
+      role: "shop",
+    });
+
+    return {
+      token,
+      user: {
+        id: shop._id,
+        name: shop.name,
+        email: shop.email,
+        role: "shop",
+        shop_name: shop.shop_name,
+        status: shop.status,
       },
     };
   },
