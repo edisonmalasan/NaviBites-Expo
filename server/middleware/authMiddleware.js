@@ -1,5 +1,5 @@
-const { verifyToken } = require("../utility/jwtUtil");
-const User = require("../models/userModel");
+import { verifyToken } from "../utility/jwtUtil.js";
+import { User } from "../models/userModel.js";
 
 const validateToken = () => {
   return async (req, res, next) => {
@@ -32,6 +32,7 @@ const validateToken = () => {
 
       // attach user object to the req
       req.user = {
+        userId: user._id,
         id: user._id,
         email: user.email,
         role: user.role,
@@ -60,7 +61,4 @@ const requireRole = (...allowedRoles) => {
   };
 };
 
-module.exports = {
-  validateToken,
-  requireRole,
-};
+export { validateToken, requireRole };
