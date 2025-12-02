@@ -1,28 +1,41 @@
-const express = require("express");
+import express from "express";
+import {
+  getShopProfile,
+  updateShopProfile,
+  getShopMenu,
+  addMenuItem,
+  updateMenuItem,
+  deleteMenuItem,
+  getShopOrders,
+  handleAcceptOrder,
+  handleRejectOrder,
+  updateOrderStatus,
+  handleCancelOrder,
+  getDailySalesReport,
+  getWeeklySalesReport,
+  getShopNotifications,
+} from "../controller/shopController.js";
+import { validateToken, requireRole } from "../../middleware/authMiddleware.js";
+
 const shopRouter = express.Router();
-const shopController = require("../controllers/shopController");
-const authMiddleware = require("../../middleware/authMiddleware");
 
-shopRouter.use(
-  authMiddleware.validateToken(),
-  authMiddleware.requireRole("shop")
-);
+shopRouter.use(validateToken(), requireRole("shop"));
 
-shopRouter.get("/profile", shopController.getShopProfile);
-shopRouter.put("/profile", shopController.updateShopProfile);
-shopRouter.get("/menu", shopController.getShopMenu);
-shopRouter.post("/menu", shopController.addMenuItem);
-shopRouter.put("/menu/:id", shopController.updateMenuItem);
-shopRouter.delete("/menu/:id", shopController.deleteMenuItem);
-shopRouter.get("/orders", shopController.getShopOrders);
+shopRouter.get("/profile", getShopProfile);
+shopRouter.put("/profile", updateShopProfile);
+shopRouter.get("/menu", getShopMenu);
+shopRouter.post("/menu", addMenuItem);
+shopRouter.put("/menu/:id", updateMenuItem);
+shopRouter.delete("/menu/:id", deleteMenuItem);
+shopRouter.get("/orders", getShopOrders);
 
-shopRouter.patch("/orders/:id/accept", shopController.handleAcceptOrder);
-shopRouter.patch("/orders/:id/reject", shopController.handleRejectOrder);
-shopRouter.patch("/orders/:id/status", shopController.updateOrderStatus); // e.g. preparing, on the way, delivered
-shopRouter.patch("/orders/:id/cancel", shopController.handleCancelOrder);
+shopRouter.patch("/orders/:id/accept", handleAcceptOrder);
+shopRouter.patch("/orders/:id/reject", handleRejectOrder);
+shopRouter.patch("/orders/:id/status", updateOrderStatus);
+shopRouter.patch("/orders/:id/cancel", handleCancelOrder);
 
-shopRouter.get("/reports/daily", shopController.getDailySalesReport);
-shopRouter.get("/reports/weekly", shopController.getWeeklySalesReport);
-shopRouter.get("/notifications", shopController.getShopNotifications);
+shopRouter.get("/reports/daily", getDailySalesReport);
+shopRouter.get("/reports/weekly", getWeeklySalesReport);
+shopRouter.get("/notifications", getShopNotifications);
 
-module.exports = shopRouter;
+export default shopRouter;

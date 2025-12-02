@@ -1,21 +1,20 @@
-const express = require("express");
+import express from "express";
+import {
+  handleCustomerRegistration,
+  handleShopRegistration,
+  handleLogin,
+  handleLogout,
+} from "../controller/authController.js";
+import { validateToken } from "../../middleware/authMiddleware.js";
+
 const authRouter = express.Router();
-const authController = require("../controller/authController");
-const authMiddleware = require("../../middleware/authMiddleware");
 
-authRouter.post("/register", authController.handleRegister);
-authRouter.post("/login", authController.handleLogin);
+// pub
+authRouter.post("/register/customer", handleCustomerRegistration);
+authRouter.post("/register/shop", handleShopRegistration);
+authRouter.post("/login", handleLogin);
 
-authRouter.post("/refresh-token", authController.handleTokenRefresh);
-authRouter.get("/verify-email/:token", authController.handleEmailVerification);
-authRouter.post("/forgot-password", authController.handleForgotPassword);
-authRouter.post("/reset-password/:token", authController.handleResetPassword);
+// priv
+authRouter.post("/logout", validateToken(), handleLogout);
 
-// protected
-authRouter.post(
-  "/logout",
-  authMiddleware.validateToken(),
-  authController.handleLogout
-);
-
-module.exports = authRouter;
+export default authRouter;

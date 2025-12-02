@@ -1,84 +1,129 @@
-const User = require("../../models/userModel");
-const bcrypt = require("bcrypt");
-const { generateToken } = require("../../utility/jwtUtil");
+import { User } from "../models/userModel.js";
+import { Customer } from "../models/customerModel.js";
+import { Shop } from "../models/shopModel.js";
+import bcrypt from "bcrypt";
+import { generateToken } from "../utility/jwtUtil.js";
 
-const authService = {
-  register: async (userData) => {
-    const existing = await User.findOne({
-      email: userData.email.toLowerCase(),
-    });
-    if (existing) {
-      const error = new Error("Email already exists");
-      error.statusCode = 409;
-      throw error;
-    }
+export const login = async (email, password) => {
+  const user = await User.findOne({ email: email.toLowerCase() });
 
-    const hashedPassword = await bcrypt.hash(userData.password, 10);
-    const newUser = await User.create({
-      name: userData.name,
-      email: userData.email.toLowerCase,
-      password: hashedPassword,
-      role: userData.role || "customer",
-      status: "active",
-    });
+  if (!user) {
+    const error = new Error("Invalid email or password");
+    error.statusCode = 401;
+    throw error;
+  }
 
-    const token = generateToken({
-      userId: newUser._id,
-      email: newUser.email,
-      role: newUser.role,
-    });
+  const isPasswordValid = await bcrypt.compare(password, user.password);
 
-    return {
-      token,
-      user: {
-        id: newUser._id,
-        name: newUser.name,
-        email: newUser.email,
-        role: newUser.role,
-      },
-    };
-  },
+  if (!isPasswordValid) {
+    const error = new Error("Invalid email or password");
+    error.statusCode = 401;
+    throw error;
+  }
 
-  login: async (email, password) => {
-    const user = await User.findOne({ email: email.toLowerCase() });
+  if (user.status !== "active") {
+    const error = new Error("Account is inactive");
+    error.statusCode = 403;
+    throw error;
+  }
 
-    if (!user) {
-      const error = new Error("Invalid email or password");
-      error.statusCode = 401;
-      throw error;
-    }
+  const token = generateToken({
+    userId: user._id,
+    email: user.email,
+    role: user.role,
+  });
 
-    // verify password
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-
-    if (!isPasswordValid) {
-      const error = new Error("Invalid email or password");
-      error.statusCode = 401;
-      throw error;
-    }
-
-    if (user.status !== "active") {
-      const error = new Error("Account is inactive");
-      error.statusCode = 403;
-      throw error;
-    }
-
-    const token = generateToken({
-      userId: user._id,
+  return {
+    token,
+    user: {
+      id: user._id,
       email: user.email,
+      name: user.name,
       role: user.role,
-    });
-
-    return {
-      token,
-      user: {
-        id: user._id,
-        email: user.email,
-        name: user.name,
-        role: user.role,
-      },
-    };
-  },
+    },
+  };
 };
 
-module.exports = { authService };
+export const registerCustomer = async (userData) => {
+  const existing = await User.findOne({
+    email: userData.email.toLowerCase(),
+  });
+  if (existing) {
+    const error = new Error("Email already exists");
+    error.statusCode = 409;
+    throw error;
+  }
+
+  const hashedPassword = await bcrypt.hash(userData.password, 10);
+
+  const customer = await Customer.create({
+    name: userData.name,
+    email: userData.email.toLowerCase(),
+    password: hashedPassword,
+    department: userData.department,
+    gender: userData.gender,
+    status: "active",
+  });
+
+  const token = generateToken({
+    userId: customer._id,
+    email: customer.email,
+    role: "customer",
+  });
+
+  return {
+    token,
+    user: {
+      id: customer._id,
+      email: customer.email,
+      name: customer.name,
+      role: "customer",
+      department: customer.department,
+      gender: customer.gender,
+    },
+  };
+};
+
+export const registerShop = async (userData) => {
+  const existing = await User.findOne({
+    email: userData.email.toLowerCase(),
+  });
+
+  if (existing) {
+    const error = new Error("Email already exists");
+    error.statusCode = 409;
+    throw error;
+  }
+
+  const hashedPassword = await bcrypt.hash(userData.password, 10);
+
+  const shop = await Shop.create({
+    name: userData.name,
+    email: userData.email.toLowerCase(),
+    password: hashedPassword,
+    shop_name: userData.shop_name,
+    contact_number: userData.contact_number,
+    delivery_radius: userData.delivery_radius,
+    delivery_fee: userData.delivery_fee,
+    business_permit_url: userData.business_permit_url,
+    status: "pending",
+  });
+
+  const token = generateToken({
+    userId: shop._id,
+    email: shop.email,
+    role: "shop",
+  });
+
+  return {
+    token,
+    user: {
+      id: shop._id,
+      name: shop.name,
+      email: shop.email,
+      role: "shop",
+      shop_name: shop.shop_name,
+      status: shop.status,
+    },
+  };
+};

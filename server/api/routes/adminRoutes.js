@@ -1,19 +1,25 @@
-const express = require("express");
+import express from "express";
+import {
+  getAllUsers,
+  updateUserStatus,
+  getAllShops,
+  verifyShop,
+  updateShopStatus,
+  getAllOrders,
+  getPlatformOverviewReport,
+} from "../controller/adminController.js";
+import { validateToken, requireRole } from "../../middleware/authMiddleware.js";
+
 const adminRouter = express.Router();
-const adminController = require("../controllers/adminController");
-const authMiddleware = require("../../middleware/authMiddleware");
 
-adminRouter.use(
-  authMiddleware.validateToken(),
-  authMiddleware.requireRole("admin")
-);
+adminRouter.use(validateToken(), requireRole("admin"));
 
-adminRouter.get("/users", adminController.getAllUsers);
-adminRouter.put("/users/:id/status", adminController.updateUserStatus);
-adminRouter.get("/shops", adminController.getAllShops);
-adminRouter.put("/shops/:id/verify", adminController.verifyShop);
-adminRouter.put("/shops/:id/status", adminController.updateShopStatus);
-adminRouter.get("/orders", adminController.getAllOrders);
-adminRouter.get("reports/overview", adminController.getPlatformOverviewReport);
+adminRouter.get("/users", getAllUsers);
+adminRouter.put("/users/:id/status", updateUserStatus);
+adminRouter.get("/shops", getAllShops);
+adminRouter.put("/shops/:id/verify", verifyShop);
+adminRouter.put("/shops/:id/status", updateShopStatus);
+adminRouter.get("/orders", getAllOrders);
+adminRouter.get("/reports/overview", getPlatformOverviewReport);
 
-module.exports = adminRouter;
+export default adminRouter;
