@@ -1,35 +1,42 @@
-const express = require("express");
+import express from "express";
+import {
+  getProfile,
+  updateProfile,
+  deactivateAccount,
+  getAvailableShops,
+  getShopMenu,
+  getCart,
+  addToCart,
+  updateCartItem,
+  removeItemFromCart,
+  placeCustomerOrder,
+  getOrderHistory,
+  getOrderDetails,
+  handleCancelOrder,
+  getCustomerNotifications,
+  markNotificationAsRead,
+} from "../controller/customerController.js";
+import { validateToken, requireRole } from "../../middleware/authMiddleware.js";
+
 const customerRouter = express.Router();
-const customerController = require("../controllers/customerController");
-const authMiddleware = require("../../middleware/authMiddleware");
 
-customerRouter.use(
-  authMiddleware.validateToken(),
-  authMiddleware.requireRole("customer")
-);
+customerRouter.use(validateToken(), requireRole("customer"));
 
-customerRouter.get("/profile", customerController.getCustomerProfile);
-customerRouter.put("/profile", customerController.updateCustomerProfile);
-customerRouter.get("/shops", customerController.getAvailableShops);
-customerRouter.get("/shops/:id/menu", customerController.getShopMenu);
-customerRouter.get("/cart", customerController.getCart);
-customerRouter.post("/cart/add", customerController.addToCart);
-customerRouter.put("/cart/update/:itemId", customerController.updateCartItem);
-customerRouter.delete(
-  "/cart/remove/:itemId",
-  customerController.removeItemFromCart
-);
-customerRouter.post("/orders", customerController.placeCustomerOrder);
-customerRouter.get("/orders", customerController.getOrderHistory);
-customerRouter.get("/orders/:id", customerController.getOrderDetails);
-customerRouter.post("/orders/:id/cancel", customerController.handleCancelOrder);
-customerRouter.get(
-  "/notifications",
-  customerController.getCustomerNotifications
-);
-customerRouter.put(
-  "/notifications/:id/read",
-  customerController.markNotificationAsRead
-);
+customerRouter.get("/profile", getProfile);
+customerRouter.put("/profile", updateProfile);
+customerRouter.put("/deactivate", deactivateAccount);
 
-module.exports = customerRouter;
+customerRouter.get("/shops", getAvailableShops);
+customerRouter.get("/shops/:id/menu", getShopMenu);
+customerRouter.get("/cart", getCart);
+customerRouter.post("/cart/add", addToCart);
+customerRouter.put("/cart/update/:itemId", updateCartItem);
+customerRouter.delete("/cart/remove/:itemId", removeItemFromCart);
+customerRouter.post("/orders", placeCustomerOrder);
+customerRouter.get("/orders", getOrderHistory);
+customerRouter.get("/orders/:id", getOrderDetails);
+customerRouter.post("/orders/:id/cancel", handleCancelOrder);
+customerRouter.get("/notifications", getCustomerNotifications);
+customerRouter.put("/notifications/:id/read", markNotificationAsRead);
+
+export default customerRouter;
