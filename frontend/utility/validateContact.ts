@@ -5,13 +5,11 @@ export const validateContact = (contact: string, delay = 500) => {
   const [formatted, setFormatted] = useState('');
   const [isValid, setIsValid] = useState(false);
 
-  // debounce contact input
   useEffect(() => {
     const handler = setTimeout(() => setDebouncedContact(contact), delay);
     return () => clearTimeout(handler);
   }, [contact, delay]);
 
-  // validate only after debounce
   useEffect(() => {
     if (debouncedContact === '') {
       setFormatted('');
@@ -21,7 +19,6 @@ export const validateContact = (contact: string, delay = 500) => {
 
     let cleaned = debouncedContact.replace(/\D/g, '');
 
-    // auto format
     if (cleaned.startsWith('09')) {
       cleaned = '+63' + cleaned.substring(1);
     } else if (cleaned.startsWith('9')) {
