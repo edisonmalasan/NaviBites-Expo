@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { User } from "./userModel";
+import { User } from "../models/userModel.js";
 
 const customerSchema = new mongoose.Schema({
   department: { type: String },

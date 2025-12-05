@@ -21,7 +21,7 @@ Create a new Postman Environment called "NaviBites Local" with these variables:
 
 | Variable          | Initial Value           | Current Value                             |
 | ----------------- | ----------------------- | ----------------------------------------- |
-| `base_url`        | `http://localhost:8000` | `http://localhost:8000`                   |
+| `base_url`        | `http://localhost:5000` | `http://localhost:5000`                   |
 | `customer_token`  | (empty)                 | (will be set after login)                 |
 | `shop_token`      | (empty)                 | (will be set after login)                 |
 | `admin_token`     | (empty)                 | (will be set after login)                 |
@@ -47,7 +47,7 @@ Create a Postman Collection with these folders:
 
 **Base URL:** `{{base_url}}`
 
-**Note:** Replace `{{base_url}}` with your actual server URL. Default is `http://localhost:8000`
+**Note:** Replace `{{base_url}}` with your actual server URL. Default is `http://localhost:5000`
 
 ---
 
