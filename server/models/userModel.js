@@ -19,7 +19,7 @@ const userSchema = new mongoose.Schema(
     },
     password: { type: String, required: true, minlength: 8 },
     contact_number: { type: String },
-    profile_photo_url: { type: String },
+    profile_photo_url: { type: String, default: null },
     status: {
       type: String,
       enum: ["active", "inactive"],
