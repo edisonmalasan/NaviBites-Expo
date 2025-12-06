@@ -49,6 +49,8 @@ Create a Postman Collection with these folders:
 
 **Note:** Replace `{{base_url}}` with your actual server URL. Default is `http://localhost:5000`
 
+**Note:** Create .env file in root folder and paste this `PORT=5000` & `MONGO_URI=mongodb://admin:password123@localhost:27017/mydb?authSource=admin`
+
 ---
 
 ## Authentication
