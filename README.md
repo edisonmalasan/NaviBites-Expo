@@ -14,7 +14,7 @@ A comprehensive food delivery application designed for campus environments, feat
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/edisonmalasan/NaviBites.git
+git clone https://github.com/edisonmalasan/NaviBites-Expo.git
 cd NaviBites
 ```
 
